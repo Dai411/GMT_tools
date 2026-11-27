@@ -1,7 +1,7 @@
 # Troubleshooting GMT Startup Failure in a Conda Environment: SQLite Shared-Library Symbol Mismatch
 
 **Platform:** WSL2 / Ubuntu  
-**Environment:** Conda (`your condaname`)  
+**Environment:** Conda 26.1.1 (`Carrara_310`- Python 3.10.15)  
 **Affected software:** GMT 6.7.0, GDAL 3.13.3  
 **Root cause identified:** An old SQLite shared library was being loaded by GDAL, and it did not export the symbol `sqlite3_error_offset`.
 
