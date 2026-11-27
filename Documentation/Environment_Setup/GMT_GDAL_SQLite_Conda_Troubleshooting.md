@@ -9,6 +9,18 @@
 
 ---
 
+## Overview: Root Cause and Key Finding
+
+This issue was caused by a runtime shared-library mismatch within the Conda environment, rather than a defect in GMT itself.
+
+Although the environment contained `libsqlite 3.54.1`, the symbolic link `libsqlite3.so.0` still pointed to an older SQLite shared library (`libsqlite3.so.0.8.6`). This older library did not export the `sqlite3_error_offset` symbol required by GDAL 3.13.3.
+
+An important lesson from this case is that **Conda's dependency solver checks declared package constraints, but does not guarantee that the selected runtime libraries provide all symbols required by compiled dependencies.** Consequently, an environment may appear dependency-consistent while still failing at runtime.
+
+The issue was resolved immediately by correcting the SQLite shared-library symlink after verifying the SONAME and exported symbols. A Conda-managed package repair was then prepared to address the underlying package consistency.
+
+**Key takeaway:** When encountering an `undefined symbol` error in a Conda-based scientific software environment, inspect the actual shared-library resolution, SONAME, and exported symbols before reinstalling the affected application or rebuilding the environment.
+
 ## 1. Symptom
 
 Running GMT inside the activated Conda environment failed immediately:
