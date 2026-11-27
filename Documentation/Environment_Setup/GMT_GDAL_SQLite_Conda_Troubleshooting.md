@@ -171,6 +171,26 @@ Manually changing a file managed by Conda is a workaround, not the preferred lon
 
 ## 6. Prepare a Conda-managed repair
 
+### Why a plain `conda install sqlite` may not fix the problem
+
+Conda's dependency solver primarily evaluates package metadata and declared version constraints. It does not inspect whether an installed shared library actually exports every symbol required by another compiled library.
+
+In this case, the environment contained `sqlite 3.32.3` and `libsqlite 3.54.1`. Although the installed package versions appeared to satisfy the declared dependency constraints, the runtime symlink `libsqlite3.so.0` still pointed to an old shared library (`libsqlite3.so.0.8.6`), which did not export `sqlite3_error_offset`.
+
+Consequently, a generic installation request without an explicit version constraint might leave the existing package selection unchanged. The solver does not normally detect this kind of runtime symbol mismatch from dependency metadata alone.
+
+To request a consistent, newer package selection, an explicit version constraint was used:
+
+```bash
+conda install -n Carrara_310 -c conda-forge \
+  --dry-run --force-reinstall \
+  sqlite=3.54.1 libsqlite=3.54.1
+```
+
+The dry-run proposed upgrading `sqlite` from 3.32.3 to 3.54.1, while retaining the existing `libsqlite 3.54.1` package. The proposed transaction therefore needed to be followed by direct verification of the shared-library symlink and exported symbols.
+
+**Key lesson:** Conda dependency resolution verifies declared package constraints, not necessarily runtime ABI compatibility. For compiled geospatial software stacks, inspect the actual shared-library dependencies and exported symbols when diagnosing `undefined symbol` errors.
+
 A dry-run transaction was tested:
 
 ```bash
